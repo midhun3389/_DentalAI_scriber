@@ -50,12 +50,7 @@ async def generate_note(
     """
     logger.info("Generate note endpoint accessed.")
     try:
-        response = service.generate_note(request)
-        
-        # Explicitly return the exact payload required by the phase specification
-        return GenerateNoteResponse(
-            message="Pipeline not implemented yet"
-        )
+        return service.generate_note(request)
     except Exception as err:
         logger.exception("An error occurred during note generation processing: %s", err)
         raise HTTPException(

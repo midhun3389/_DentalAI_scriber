@@ -57,6 +57,16 @@ This project is built around **Clean Architecture** principles:
 
 ---
 
+## Transcript Validation (Phase 2)
+
+The transcript validation stage verifies raw transcript inputs meet clinical data guidelines and technical constraints before starting the orchestration pipeline. It executes the following checks:
+* **Empty Verification**: Rejects empty transcripts or transcripts containing only whitespace.
+* **Length Constraints**: Enforces that transcripts contain at least 20 characters and do not exceed 10,000 characters.
+* **Dental Relevance Check**: Performs case-insensitive matching against a configurable list of common dental terms (e.g. *tooth*, *teeth*, *molar*, *incisor*, *cavity*, *crown*, *root canal*, *implant*).
+* **ASR Confidence Scoring**: Includes a warning placeholder for integrating automated speech recognition (ASR) confidence scores in future development phases.
+
+---
+
 ## Local Setup Instructions
 
 ### 1. Create a Virtual Environment

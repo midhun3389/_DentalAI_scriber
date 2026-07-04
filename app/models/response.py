@@ -18,6 +18,10 @@ class GenerateNoteResponse(BaseModel):
         description="Status message or error description of the pipeline execution.",
         examples=["Pipeline not implemented yet"],
     )
+    errors: Optional[list[str]] = Field(
+        default=None,
+        description="List of validation errors if validation fails.",
+    )
     subjective: Optional[str] = Field(
         default=None,
         description="Subjective findings (patient chief complaints, history).",

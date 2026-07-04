@@ -5,35 +5,89 @@ Validates that transcripts are of sufficient length, contain valid vocabulary,
 and are not empty or junk data before processing.
 """
 
-from app.models.request import GenerateNoteRequest
+from app.models.validation import ValidationResult
 from app.utils.logger import logger
 
 
 class ValidationService:
     """
-    Placeholder class for validation operations on transcript input payloads.
+    Validation service to perform rule-based checks on clinical audio transcripts.
     """
 
-    def __init__(self) -> None:
+    def __init__(self, dental_keywords: list[str] = None) -> None:
         """
-        Initializes the validation service.
+        Initializes the validation service with a configurable list of dental keywords.
         """
-        # TODO: Load any specific validation schemas, blocklists, or validation parameters.
+        if dental_keywords is None:
+            self.dental_keywords = [
+                "tooth",
+                "teeth",
+                "molar",
+                "incisor",
+                "cavity",
+                "filling",
+                "crown",
+                "root canal",
+                "gingiva",
+                "enamel",
+                "dentist",
+                "hygiene",
+                "extraction",
+                "implant",
+            ]
+        else:
+            self.dental_keywords = dental_keywords
         logger.debug("ValidationService initialized.")
 
-    def validate(self, request: GenerateNoteRequest) -> bool:
+    def validate(self, transcript: str) -> ValidationResult:
         """
-        Validates the request data.
+        Validates the transcript text against clinical guidelines and constraints.
 
         Args:
-            request: The GenerateNoteRequest schema.
+            transcript: The raw transcript text string.
 
         Returns:
-            bool: True if valid, False otherwise.
+            ValidationResult: Model containing validity status, errors list, and warnings.
         """
-        # TODO: Implement domain-specific validation logic:
-        # 1. Check for minimum length of transcript text.
-        # 2. Check for presence of dental/clinical terms using simple vocabulary heuristics.
-        # 3. Ensure no PII (Personally Identifiable Information) leaks if required by compliance.
-        logger.info("Executing placeholder transcript validation...")
-        return True
+        logger.info("Validation started.")
+        errors = []
+        warnings = []
+
+        # 1. Check for empty transcript
+        if not transcript or not transcript.strip():
+            errors.append("Transcript must not be empty.")
+        else:
+            # 2. Character length validations
+            transcript_len = len(transcript)
+            if transcript_len < 20:
+                errors.append("Transcript must contain at least 20 characters.")
+            if transcript_len > 10000:
+                errors.append("Transcript must not exceed 10,000 characters.")
+
+            # 3. Case-insensitive dental context check
+            transcript_lower = transcript.lower()
+            has_dental_term = any(
+                keyword.lower() in transcript_lower for keyword in self.dental_keywords
+            )
+            if not has_dental_term:
+                errors.append("Transcript does not appear to be dental-related.")
+
+        # 4. Placeholder for future ASR confidence-score validation
+        # TODO: Integrate with ASR metadata pipeline once confidence scores are captured.
+        warnings.append("ASR confidence-score validation is not yet implemented.")
+
+        is_valid = len(errors) == 0
+
+        if is_valid:
+            logger.info("Validation passed.")
+        else:
+            # Log all failed validation errors
+            for err in errors:
+                logger.error("Validation error: %s", err)
+            logger.info("Validation failed.")
+
+        return ValidationResult(
+            is_valid=is_valid,
+            errors=errors,
+            warnings=warnings,
+        )
