@@ -1,0 +1,17 @@
+{
+  "MOD": "Mesio-Occluso-Distal",
+  "DO": "Disto-Occlusal",
+  "MO": "Mesio-Occlusal",
+  "O": "Occlusal",
+  "B": "Buccal",
+  "L": "Lingual",
+  "F": "Facial",
+  "M": "Mesial",
+  "D": "Distal",
+  "RCT": "Root Canal Therapy",
+  "EXT": "Extraction",
+  "FGC": "Full Gold Crown",
+  "PFM": "Porcelain Fused to Metal",
+  "composite": "Composite Resin Restoration",
+  "amalgam": "Silver Amalgam Restoration"
+}

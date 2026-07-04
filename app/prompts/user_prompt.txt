@@ -1,0 +1,6 @@
+Here is the raw transcript:
+"""
+{transcript}
+"""
+
+Please translate this raw transcript into a structured SOAP clinical note using the configured template.

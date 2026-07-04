@@ -1,0 +1,21 @@
+{
+  "template_name": "Standard Dental SOAP Template",
+  "sections": {
+    "Subjective": {
+      "description": "Patient's chief complaint, symptoms, relevant medical and dental history as reported by the patient.",
+      "fields": ["chief_complaint", "history_of_present_illness", "medical_history_update"]
+    },
+    "Objective": {
+      "description": "Clinical findings, extraoral and intraoral examination findings, periodontal measurements, radiographic findings.",
+      "fields": ["extraoral_exam", "intraoral_exam", "tooth_findings", "radiographic_findings"]
+    },
+    "Assessment": {
+      "description": "Diagnosis or clinical impressions based on subjective and objective findings.",
+      "fields": ["diagnoses", "prognosis"]
+    },
+    "Plan": {
+      "description": "Treatment rendered during the visit, treatment plan for future visits, patient education/instructions, referrals, and next recall.",
+      "fields": ["treatment_rendered", "proposed_treatment", "patient_instructions", "next_visit"]
+    }
+  }
+}
