@@ -34,6 +34,7 @@ def test_generate_note_success(test_client: TestClient) -> None:
     assert response.status_code == 200
     
     data = response.json()
+    assert data["success"] is True
     assert data["message"] == "Validation passed. Remaining pipeline is not implemented yet."
     assert data["errors"] is None
 
@@ -50,7 +51,8 @@ def test_generate_note_failed_validation(test_client: TestClient) -> None:
     assert response.status_code == 200
     
     data = response.json()
-    assert "Validation failed" in data["message"]
+    assert data["success"] is False
+    assert data["message"] == "Validation failed."
     assert "Transcript does not appear to be dental-related." in data["errors"]
 
 
@@ -75,11 +77,11 @@ def test_validation_empty_transcript() -> None:
     """
     service = ValidationService()
     
-    res1 = service.validate("")
+    res1 = service.validate_transcript("")
     assert not res1.is_valid
     assert "Transcript must not be empty." in res1.errors
 
-    res2 = service.validate("      ")
+    res2 = service.validate_transcript("      ")
     assert not res2.is_valid
     assert "Transcript must not be empty." in res2.errors
 
@@ -91,7 +93,7 @@ def test_validation_short_transcript() -> None:
     service = ValidationService()
     
     # 11 characters (has dental term)
-    res = service.validate("Tooth pain.")
+    res = service.validate_transcript("Tooth pain.")
     assert not res.is_valid
     assert "Transcript must contain at least 20 characters." in res.errors
 
@@ -103,7 +105,7 @@ def test_validation_very_long_transcript() -> None:
     service = ValidationService()
     
     long_text = "tooth " * 2000  # 12,000 characters
-    res = service.validate(long_text)
+    res = service.validate_transcript(long_text)
     assert not res.is_valid
     assert "Transcript must not exceed 10,000 characters." in res.errors
 
@@ -115,7 +117,7 @@ def test_validation_non_dental_transcript() -> None:
     service = ValidationService()
     
     text = "This is a random text about building software and writing unit tests in python."
-    res = service.validate(text)
+    res = service.validate_transcript(text)
     assert not res.is_valid
     assert "Transcript does not appear to be dental-related." in res.errors
 
@@ -127,7 +129,7 @@ def test_validation_valid_dental_transcript() -> None:
     service = ValidationService()
     
     text = "Patient reports severe pain in the left molar tooth."
-    res = service.validate(text)
+    res = service.validate_transcript(text)
     assert res.is_valid
     assert len(res.errors) == 0
     assert "ASR confidence-score validation is not yet implemented." in res.warnings

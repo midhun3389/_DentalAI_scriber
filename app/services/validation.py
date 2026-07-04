@@ -9,6 +9,11 @@ from app.models.validation import ValidationResult
 from app.utils.logger import logger
 
 
+# Module-level Constants
+MIN_TRANSCRIPT_LENGTH = 20
+MAX_TRANSCRIPT_LENGTH = 10000
+
+
 class ValidationService:
     """
     Validation service to perform rule-based checks on clinical audio transcripts.
@@ -39,7 +44,7 @@ class ValidationService:
             self.dental_keywords = dental_keywords
         logger.debug("ValidationService initialized.")
 
-    def validate(self, transcript: str) -> ValidationResult:
+    def validate_transcript(self, transcript: str) -> ValidationResult:
         """
         Validates the transcript text against clinical guidelines and constraints.
 
@@ -57,12 +62,12 @@ class ValidationService:
         if not transcript or not transcript.strip():
             errors.append("Transcript must not be empty.")
         else:
-            # 2. Character length validations
+            # 2. Character length validations using module-level constants
             transcript_len = len(transcript)
-            if transcript_len < 20:
-                errors.append("Transcript must contain at least 20 characters.")
-            if transcript_len > 10000:
-                errors.append("Transcript must not exceed 10,000 characters.")
+            if transcript_len < MIN_TRANSCRIPT_LENGTH:
+                errors.append(f"Transcript must contain at least {MIN_TRANSCRIPT_LENGTH} characters.")
+            if transcript_len > MAX_TRANSCRIPT_LENGTH:
+                errors.append(f"Transcript must not exceed {MAX_TRANSCRIPT_LENGTH:,} characters.")
 
             # 3. Case-insensitive dental context check
             transcript_lower = transcript.lower()
