@@ -8,9 +8,12 @@ LLM generation, and Judge evaluation) to deliver a finalized clinical SOAP note.
 
 from app.models.request import GenerateNoteRequest
 from app.models.response import GenerateNoteResponse
+from app.models.prompt import ProcessedTranscript
 from app.services.validation import ValidationService
 from app.services.preprocessing import PreprocessingService
 from app.services.knowledge import KnowledgeService
+from app.services.prompt_builder import PromptBuilderService
+from app.services.llm_service import LLMService
 from app.utils.logger import logger
 
 
@@ -28,10 +31,10 @@ class ClinicalNoteService:
         self.validation_service = ValidationService()
         self.preprocessing_service = PreprocessingService()
         self.knowledge_service = KnowledgeService()
+        self.prompt_builder_service = PromptBuilderService()
+        self.llm_service = LLMService()
         
         # TODO: Instantiate the following services in future phases:
-        # - PromptBuilderService (Phase 4)
-        # - LLMService (Phase 4)
         # - JudgeService (Phase 5)
         
         logger.debug("ClinicalNoteService orchestrator initialized.")
@@ -67,8 +70,27 @@ class ClinicalNoteService:
         knowledge_context = self.knowledge_service.load_knowledge()
         logger.info("Knowledge context has been loaded.")
 
+        # Step 4: Build prompt package
+        processed_transcript = ProcessedTranscript(cleaned_transcript=cleaned_transcript)
+        prompt_package = self.prompt_builder_service.build_prompt(
+            transcript=processed_transcript,
+            knowledge=knowledge_context
+        )
+        logger.info("Prompt package has been created successfully.")
+
+        # Step 5: Generate clinical note via LLM
+        llm_response = self.llm_service.generate(prompt_package)
+        if not llm_response.success:
+            logger.warning("LLM generation failed: %s", llm_response.raw_response)
+            return GenerateNoteResponse(
+                success=False,
+                message="Clinical note generation failed.",
+                errors=[llm_response.raw_response],
+            )
+
+        logger.info("Clinical note generated successfully via Grok API.")
         return GenerateNoteResponse(
             success=True,
-            message="Validation passed. Remaining pipeline is not implemented yet."
+            message=llm_response.raw_response,
         )
 

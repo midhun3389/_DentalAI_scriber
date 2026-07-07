@@ -5,7 +5,9 @@ Validates correctness of endpoints like GET /health and POST /generate-note,
 and runs rule-based validations for the ValidationService.
 """
 
+from unittest.mock import patch, MagicMock
 from fastapi.testclient import TestClient
+from app.models.llm import LLMResponse
 from app.services.validation import ValidationService
 
 
@@ -22,10 +24,17 @@ def test_health_check(test_client: TestClient) -> None:
     assert response.json() == {"status": "healthy"}
 
 
-def test_generate_note_success(test_client: TestClient) -> None:
+@patch("app.services.clinical_note_service.LLMService.generate")
+def test_generate_note_success(mock_generate: MagicMock, test_client: TestClient) -> None:
     """
-    Tests that generate-note returns 200 OK and validation passed message with valid input.
+    Tests that generate-note returns 200 OK and clinical note content with valid input.
     """
+    mock_generate.return_value = LLMResponse(
+        success=True,
+        raw_response="Mocked generated clinical SOAP note.",
+        model="grok-beta"
+    )
+
     payload = {
         "transcript": "Patient has tooth sensitivity in number 3 molar. Suggested prophylaxis cleaning.",
         "metadata": {"patient_id": "P-456"},
@@ -35,7 +44,7 @@ def test_generate_note_success(test_client: TestClient) -> None:
     
     data = response.json()
     assert data["success"] is True
-    assert data["message"] == "Validation passed. Remaining pipeline is not implemented yet."
+    assert data["message"] == "Mocked generated clinical SOAP note."
     assert data["errors"] is None
 
 

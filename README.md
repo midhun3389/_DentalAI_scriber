@@ -82,6 +82,46 @@ Rather than hardcoding domain context directly inside LLM prompts, this project 
 
 ---
 
+## Prompt Builder Service (Phase 5)
+
+The **Prompt Builder Service** loads prompt templates (system and user prompts) from disk, validates their contents, formats the loaded dental domain knowledge context into structured Markdown, and substitutes the transcript and formatted knowledge into the template placeholders (`{{transcript}}` and `{{knowledge}}`).
+
+### Architectural Decisions
+
+#### Why Isolate Prompt Construction from the LLM Service?
+Decoupling prompt construction from the execution of the LLM API calls provides several key architectural advantages:
+1. **Separation of Concerns**: Prompt construction is a deterministic string processing and formatting operation, while the LLM service deals with network requests, API authorization, rate limits, and response serialization. Decoupling them keeps the code highly cohesive and follows Clean Architecture principles.
+2. **Simplified Testability**: Isolating prompt formatting from LLM execution allows us to write quick, robust unit tests for prompt assembly, template file parsing, and formatting without mocking network requests or requiring external API keys.
+3. **Traceability and Observability**: Building a standalone `PromptPackage` object before calling the LLM enables easy logging, debugging, auditing, and safety/compliance inspections (e.g. for PII/HIPAA screening) of the exact text payload sent to the model.
+4. **Decoupled Iteration**: Prompt templates can be adjusted, refactored, and updated independently of LLM API code or endpoint wrappers, enabling safe iteration by prompt engineers.
+
+---
+
+## LLM Integration Service (Phase 6)
+
+The **LLM Integration Service** handles the network boundaries and integration API calls to xAI's Grok. It utilizes the official OpenAI Python SDK (leveraging Grok's OpenAI-compatible API endpoint), dispatches fully resolved system and user prompts to the completion model, and parses response structures into the standard typed `LLMResponse` model while tracking token usage metadata and error states.
+
+### Interactivity with Prompt Builder Service
+The orchestrator pipeline coordinates their interactions in a linear flow:
+1. **Prompt Construction**: The `PromptBuilderService` processes the cleaned transcript and the structured dental knowledge bases on disk to produce a `PromptPackage` (system and user prompt strings).
+2. **LLM Generation**: The `LLMService` accepts the `PromptPackage` object, initializes the OpenAI client using configuration settings, wraps the prompts as Chat Messages, and posts them to xAI's completions API.
+3. **Response Packaging**: `LLMService` parses the JSON completion, logs usage tokens (`prompt_tokens`, `completion_tokens`, `total_tokens`), checks choice validity, and builds a unified `LLMResponse`.
+
+### Grok API Key Setup
+
+#### How to Obtain a Grok API Key:
+1. Go to the [xAI Console](https://console.x.ai).
+2. Sign in or register an account.
+3. Create an API key under the API settings section. Ensure you copy the generated key string safely.
+
+#### Required Environment Variables
+Add the following keys to your local `.env` configuration file:
+* `GROK_API_KEY`: Your private xAI API token (e.g. `xai-abc123xyz...`).
+* `GROK_MODEL`: The target Grok model ID (e.g. `grok-beta` or `grok-2`).
+* `GROK_BASE_URL`: The xAI API base url (defaults to `https://api.x.ai/v1`).
+
+---
+
 ## Local Setup Instructions
 
 ### 1. Create a Virtual Environment

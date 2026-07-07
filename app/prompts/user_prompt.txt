@@ -1,6 +1,11 @@
 Here is the raw transcript:
 """
-{transcript}
+{{transcript}}
 """
 
-Please translate this raw transcript into a structured SOAP clinical note using the configured template.
+Here is the dental clinical knowledge context (abbreviations, terminology definitions, tooth numbering system, and SOAP template):
+"""
+{{knowledge}}
+"""
+
+Please translate this raw transcript into a structured SOAP clinical note using the configured template and knowledge context.

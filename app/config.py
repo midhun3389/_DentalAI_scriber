@@ -31,6 +31,11 @@ class Settings:
         except ValueError:
             self.PORT = 8000
 
+        # Grok (xAI) Configuration
+        self.GROK_API_KEY: str = os.getenv("GROK_API_KEY", "")
+        self.GROK_MODEL: str = os.getenv("GROK_MODEL", "grok-beta")
+        self.GROK_BASE_URL: str = os.getenv("GROK_BASE_URL", "https://api.x.ai/v1")
+
 
 # Global configuration object instance
 settings = Settings()
