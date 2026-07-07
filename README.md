@@ -67,6 +67,21 @@ The transcript validation stage verifies raw transcript inputs meet clinical dat
 
 ---
 
+## Knowledge Service (Phase 4)
+
+The **Knowledge Service** is responsible for loading and preparing domain knowledge to be used during later stages of prompt construction. This includes resolving and retrieving mappings for abbreviations, dental terminology definitions, Universal Tooth Numbering systems, and standard SOAP note layout templates from static JSON databases on disk.
+
+### Architectural Decisions
+
+#### Why Load Knowledge Separately from the Prompt?
+Rather than hardcoding domain context directly inside LLM prompts, this project decouples knowledge management via a dedicated service due to several key architectural benefits:
+1. **Separation of Concerns**: Decouples data fetching and validation from downstream prompt engineering layers (e.g., `PromptBuilderService`). This simplifies unit testing, mocking, and updating the database schemas independently.
+2. **Context Window & Cost Control**: Instead of injecting the entire database into every single prompt, loading knowledge as a structured object enables downstream logic to filter and selectively insert only the relevant concepts (e.g. only dental abbreviations or terms detected in the patient encounter transcript), optimizing the model's context window usage.
+3. **In-Memory Caching (Resource Optimization)**: The static dental knowledge files do not change per request. Reading them from disk on every API call degrades performance. By loading and caching them inside `KnowledgeService` upon the first request, we save I/O overhead.
+4. **Failure Isolation & Schema Validation**: Pydantic models validate that the raw JSON files are syntactically and structurally correct before invoking the LLM. If a configuration file is missing or corrupted, the service fails immediately at the start of the pipeline rather than resulting in unpredictable behavior or wasted LLM API token costs.
+
+---
+
 ## Local Setup Instructions
 
 ### 1. Create a Virtual Environment
@@ -168,14 +183,11 @@ pytest
 
 ## Future Development Phases
 
-1. **Phase 2: Preprocessing and Knowledge Base Integration**
-   * Parse abbreviations and terminology databases to expand raw transcripts.
-   * Implement PII masking and redaction to achieve HIPAA readiness.
-2. **Phase 3: LLM Integration (Grok API)**
+1. **Phase 3: LLM Integration (Grok API)**
    * Connect `LLMService` to a live completions endpoint using structured JSON outputs.
    * Populate system/user prompts with detailed prompt engineering templates.
-3. **Phase 4: LLM-as-a-Judge Evaluation**
+2. **Phase 4: LLM-as-a-Judge Evaluation**
    * Feed LLM completions into the `JudgeService` to test alignment, factual consistency, and accuracy.
-4. **Phase 5: Cloud Deployment (AWS)**
+3. **Phase 5: Cloud Deployment (AWS)**
    * Build production images and deploy to AWS ECS/Fargate behind an Application Load Balancer (ALB).
    * Integrate configuration loading with AWS Secrets Manager / Systems Manager (SSM) Parameter Store.

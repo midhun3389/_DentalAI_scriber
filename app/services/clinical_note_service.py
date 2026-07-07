@@ -9,6 +9,8 @@ LLM generation, and Judge evaluation) to deliver a finalized clinical SOAP note.
 from app.models.request import GenerateNoteRequest
 from app.models.response import GenerateNoteResponse
 from app.services.validation import ValidationService
+from app.services.preprocessing import PreprocessingService
+from app.services.knowledge import KnowledgeService
 from app.utils.logger import logger
 
 
@@ -24,10 +26,10 @@ class ClinicalNoteService:
         Initializes the orchestrator service and its dependencies.
         """
         self.validation_service = ValidationService()
+        self.preprocessing_service = PreprocessingService()
+        self.knowledge_service = KnowledgeService()
         
         # TODO: Instantiate the following services in future phases:
-        # - PreprocessingService (Phase 3)
-        # - KnowledgeService (Phase 3)
         # - PromptBuilderService (Phase 4)
         # - LLMService (Phase 4)
         # - JudgeService (Phase 5)
@@ -57,7 +59,16 @@ class ClinicalNoteService:
             )
 
         logger.info("Clinical note generation pipeline: Validation passed.")
+
+        # Step 2: Preprocess transcript
+        cleaned_transcript = self.preprocessing_service.clean_transcript(request.transcript)
+
+        # Step 3: Load domain knowledge context
+        knowledge_context = self.knowledge_service.load_knowledge()
+        logger.info("Knowledge context has been loaded.")
+
         return GenerateNoteResponse(
             success=True,
             message="Validation passed. Remaining pipeline is not implemented yet."
         )
+
